@@ -199,12 +199,17 @@ func executeStreamDirectWS(req pluginapi.ExecutorRequest, streamID string, cred 
 }
 
 func runQuickTurn(cred credential, turn PreparedTurn, chunkCB func(string, string, []ParsedToolCall)) (string, string, []ParsedToolCall, map[string]any, error) {
-	// Auto-refresh token if near expiry
+	// Auto-refresh token if near expiry. A failed refresh is fatal: using an
+	// expired JWT just yields an opaque WS 401 and leaves the credential looking
+	// active while every inference fails. Surfacing invalid_grant lets the host
+	// disable the account and ask the user to re-login.
 	if cred.RefreshToken != "" && cred.ClientID != "" {
 		if cred.UsableUntil > 0 && time.Now().Unix() > int64(cred.UsableUntil)-120 {
-			if refreshed, err := refreshAWSAuth(directSender{}, cred); err == nil {
-				cred = refreshed
+			refreshed, err := refreshAWSAuth(directSender{}, cred)
+			if err != nil {
+				return "", "", nil, nil, fmt.Errorf("invalid_grant: QBS token expired, re-login required: %w", err)
 			}
+			cred = refreshed
 		}
 	}
 

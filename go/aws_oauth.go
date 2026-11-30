@@ -63,6 +63,7 @@ func decodeJWT(token string) map[string]any {
 type awsOAuthFlow struct {
 	State        string
 	Nonce        string
+	AccountID    string
 	Verifier     string
 	Challenge    string
 	Port         int
@@ -266,6 +267,9 @@ func handleAWSCallback(sender httpSender, state, rawInput string) (credential, s
 		issuerURL := firstVal(q.Get("issuerUrl"), q.Get("issuer_url"), q.Get("issuer"))
 		tenantURL := firstVal(q.Get("tenantUrl"), q.Get("tenant_url"))
 		idcRegion := firstVal(q.Get("idcRegion"), q.Get("idc_region"), "us-east-1")
+		if accountID := firstVal(q.Get("account"), q.Get("account_id"), q.Get("awsAccountId")); accountID != "" {
+			flow.AccountID = accountID
+		}
 
 		if issuerURL == "" {
 			return credential{}, "", errors.New("discovery callback missing issuerUrl")
@@ -403,6 +407,12 @@ func handleAWSCallback(sender httpSender, state, rawInput string) (credential, s
 		if v, ok := claims["aws_account_id"].(string); ok {
 			accountID = v
 		}
+	}
+	if accountID == "" && flow != nil {
+		// Stage-1 discovery callback carries account=...; re-login with the same
+		// account must produce the same authID so the disabled credential is
+		// overwritten instead of creating a duplicate.
+		accountID = flow.AccountID
 	}
 	email := pickField("email", "emailAddress")
 	if email == "" && claims != nil {

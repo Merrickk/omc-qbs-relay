@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/router-for-me/CLIProxyAPI/v8/sdk/pluginabi"
 	"github.com/router-for-me/CLIProxyAPI/v8/sdk/pluginapi"
 )
 
@@ -232,7 +233,15 @@ func refreshAuth(req pluginapi.AuthRefreshRequest, sender httpSender) (pluginapi
 	}
 	refreshed, err := refreshAWSAuth(sender, c)
 	if err != nil {
-		return pluginapi.AuthRefreshResponse{}, err
+		// A failed refresh must fail loudly: the host recognises invalid_grant and
+		// disables the credential (requires_sign_in) instead of silently retrying
+		// with an expired JWT on every inference.
+		msg := strings.ToLower(err.Error())
+		if strings.Contains(msg, "invalid_grant") || strings.Contains(msg, "refresh token") ||
+			strings.Contains(msg, "401") || strings.Contains(msg, "400") {
+			return pluginapi.AuthRefreshResponse{}, pluginabi.NewError("invalid_grant", "QBS refresh token expired or revoked; re-login required: "+err.Error(), 401)
+		}
+		return pluginapi.AuthRefreshResponse{}, pluginabi.NewError("auth_refresh_failed", err.Error(), 502)
 	}
 	return pluginapi.AuthRefreshResponse{
 		Auth:             authDataFor(refreshed),

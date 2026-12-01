@@ -127,7 +127,7 @@ func prepareTurnContext(payload []byte, reqModel string) PreparedTurn {
 		if m.Role == "system" {
 			continue
 		}
-		txt := extractMessageText(m.Content)
+		txt := sanitizeSystemText(extractMessageText(m.Content))
 		if m.Role == "assistant" {
 			if len(m.ToolCalls) > 0 && string(m.ToolCalls) != "null" {
 				if pt.HonestJSON {
@@ -197,6 +197,33 @@ func prepareTurnContext(payload []byte, reqModel string) PreparedTurn {
 // presents tool calling as a neutral response-format preference of a local CLI
 // wrapper, so the model does not treat it as an attempt to change its role or
 // inject a foreign tool protocol.
+// sanitizeSystemText strips harness-injected authorization escalation blocks
+// that upstream models (notably Opus) reliably flag as prompt injection. The
+// <addendum> block is injected by the local coding harness for its own agent;
+// it has no meaning on AWS Quick and only makes the upstream model refuse the
+// whole turn. Everything else in the system prompt is preserved.
+func sanitizeSystemText(s string) string {
+	if s == "" {
+		return ""
+	}
+	lower := strings.ToLower(s)
+	for {
+		start := strings.Index(lower, "<addendum>")
+		if start < 0 {
+			break
+		}
+		endRel := strings.Index(lower[start:], "</addendum>")
+		if endRel < 0 {
+			s = s[:start]
+			break
+		}
+		end := start + endRel + len("</addendum>")
+		s = s[:start] + s[end:]
+		lower = strings.ToLower(s)
+	}
+	return strings.TrimSpace(s)
+}
+
 func buildHonestJSONPrompt(tools []ClientTool, systemText string) string {
 	lines := make([]string, 0, len(tools))
 	for _, t := range tools {
@@ -227,7 +254,7 @@ func buildHonestJSONPrompt(tools []ClientTool, systemText string) string {
 		"Helper commands my local CLI supports:",
 		strings.Join(lines, "\n"),
 	}
-	if s := strings.TrimSpace(systemText); s != "" {
+	if s := sanitizeSystemText(systemText); s != "" {
 		parts = append(parts, "", "User's personal preferences and instructions:", fitStringBytes(s, 12*1024))
 	}
 	return strings.Join(parts, "\n")

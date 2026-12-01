@@ -6,7 +6,7 @@
       "name": "AWS Quick",
       "description": "Amazon Quick / QBS Relay provider for CLIProxyAPI and Oh-My-CPA. Multi-account session support with least-busy routing.",
       "author": "Merrickk",
-      "version": "0.11.0",
+      "version": "0.11.1",
       "repository": "https://github.com/Merrickk/omc-qbs-relay",
       "logo": "https://raw.githubusercontent.com/Merrickk/omc-qbs-relay/main/assets/logo.png",
       "homepage": "https://github.com/Merrickk/omc-qbs-relay",
@@ -30,38 +30,38 @@
           {
             "goos": "linux",
             "goarch": "amd64",
-            "url": "https://raw.githubusercontent.com/Merrickk/omc-qbs-relay/main/dist/omc-qbs-relay_0.11.0_linux_amd64.zip",
-            "sha256": "ec580b3b463b3877e89654af3aac360a0d749b3260c49bb0e88ad8c26adef81b",
-            "size": 3129884
+            "url": "https://raw.githubusercontent.com/Merrickk/omc-qbs-relay/main/dist/omc-qbs-relay_0.11.1_linux_amd64.zip",
+            "sha256": "937d5bbe11496441736088d47ebbf5f622c2d4a51806ae792ae2003ef67b4973",
+            "size": 3130492
           },
           {
             "goos": "linux",
             "goarch": "arm64",
-            "url": "https://raw.githubusercontent.com/Merrickk/omc-qbs-relay/main/dist/omc-qbs-relay_0.11.0_linux_arm64.zip",
-            "sha256": "eef79364569cb21a740bac7318abd28d390201c29b4607d87983f4b0bc2c3fdf",
-            "size": 2823979
+            "url": "https://raw.githubusercontent.com/Merrickk/omc-qbs-relay/main/dist/omc-qbs-relay_0.11.1_linux_arm64.zip",
+            "sha256": "0ef36499c2c421f4054c13964fb01bd1d255d59976cd8aa7cb06f0ce9fb2f790",
+            "size": 2824238
           }
         ]
       },
       "versions": [
         {
-          "version": "0.11.0",
+          "version": "0.11.1",
           "install": {
             "type": "direct",
             "artifacts": [
               {
                 "goos": "linux",
                 "goarch": "amd64",
-                "url": "https://raw.githubusercontent.com/Merrickk/omc-qbs-relay/main/dist/omc-qbs-relay_0.11.0_linux_amd64.zip",
-                "sha256": "ec580b3b463b3877e89654af3aac360a0d749b3260c49bb0e88ad8c26adef81b",
-                "size": 3129884
+                "url": "https://raw.githubusercontent.com/Merrickk/omc-qbs-relay/main/dist/omc-qbs-relay_0.11.1_linux_amd64.zip",
+                "sha256": "937d5bbe11496441736088d47ebbf5f622c2d4a51806ae792ae2003ef67b4973",
+                "size": 3130492
               },
               {
                 "goos": "linux",
                 "goarch": "arm64",
-                "url": "https://raw.githubusercontent.com/Merrickk/omc-qbs-relay/main/dist/omc-qbs-relay_0.11.0_linux_arm64.zip",
-                "sha256": "eef79364569cb21a740bac7318abd28d390201c29b4607d87983f4b0bc2c3fdf",
-                "size": 2823979
+                "url": "https://raw.githubusercontent.com/Merrickk/omc-qbs-relay/main/dist/omc-qbs-relay_0.11.1_linux_arm64.zip",
+                "sha256": "0ef36499c2c421f4054c13964fb01bd1d255d59976cd8aa7cb06f0ce9fb2f790",
+                "size": 2824238
               }
             ]
           }

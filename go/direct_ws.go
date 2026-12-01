@@ -336,6 +336,9 @@ func runQuickTurn(cred credential, turn PreparedTurn, chunkCB func(string, strin
 	if turn.SystemPrompt != "" {
 		turnPayload["system_prompt"] = turn.SystemPrompt
 	}
+	if turn.HonestJSON && turn.CustomPrompt != "" {
+		turnPayload["custom_prompt"] = turn.CustomPrompt
+	}
 
 	turnMsg := map[string]any{
 		"type":    "user_message",
@@ -350,7 +353,10 @@ func runQuickTurn(cred credential, turn PreparedTurn, chunkCB func(string, strin
 	var answer strings.Builder
 	var reasoning strings.Builder
 	var usageMap map[string]any
-	parser := NewToolCallParser()
+	var parser toolStreamParser = NewToolCallParser()
+	if turn.HonestJSON {
+		parser = NewHonestJsonParser()
+	}
 	var allCalls []ParsedToolCall
 
 	readDeadline := time.Now().Add(120 * time.Second)

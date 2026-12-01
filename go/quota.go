@@ -28,7 +28,7 @@ type quickUserUsageResponse struct {
 			UsedPercentage  float64 `json:"usedPercentage"`
 		} `json:"sessionUsage"`
 		Subscription struct {
-			SubscriptionType string `json:"subscriptionType"`
+			SubscriptionType  string `json:"subscriptionType"`
 			FreeTrialMetadata struct {
 				ExpiryDate int64  `json:"expiryDate"`
 				Status     string `json:"status"`

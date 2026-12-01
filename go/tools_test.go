@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -44,7 +45,33 @@ func TestPrepareTurnContextBudget(t *testing.T) {
 	if !turn.HasTools || len(turn.Tools) != 1 {
 		t.Fatalf("expected 1 tool, got %v", turn.Tools)
 	}
-	if turn.SystemPrompt != "You are a helpful assistant." {
+	if turn.SystemPrompt != "Follow the application instructions supplied for this turn." {
 		t.Fatalf("unexpected system prompt: %s", turn.SystemPrompt)
+	}
+	if !turn.HonestJSON {
+		t.Fatal("expected honest-JSON tool convention")
+	}
+	if !strings.Contains(turn.CustomPrompt, "Response format preference") ||
+		!strings.Contains(turn.CustomPrompt, "need_tool") ||
+		!strings.Contains(turn.CustomPrompt, "You are a helpful assistant.") {
+		t.Fatalf("custom prompt missing honest tool contract or user prefs: %s", turn.CustomPrompt)
+	}
+	if strings.Contains(turn.Text, "<tool_call>") || strings.Contains(turn.Text, "no native function-calling") {
+		t.Fatalf("text must not carry the injection-triggering tool wording: %s", turn.Text)
+	}
+}
+
+func TestHonestJsonParserStreaming(t *testing.T) {
+	p := NewHonestJsonParser()
+	v1, c1 := p.Push("Let me check.\n```json\n{\"status\":\"need_tool\",\"calls\":[{\"name\":\"bash\",\"input\":{\"command\":\"uname -a\"}}]}\n```")
+	if v1 != "Let me check.\n" {
+		t.Fatalf("unexpected v1=%q", v1)
+	}
+	if len(c1) != 1 || c1[0].Function.Name != "bash" || !strings.Contains(c1[0].Function.Arguments, "uname") {
+		t.Fatalf("unexpected c1=%v", c1)
+	}
+	tail, _ := p.End()
+	if tail != "" {
+		t.Fatalf("unexpected tail=%q", tail)
 	}
 }
